@@ -593,19 +593,9 @@ const CONFIG = {
       "texto_boton": "Soltar mi carta",
       "privacidad": "Te lo juro por Dieguito Maradona que no hay manera de ver lo que se envíe"
     },
-    "acordeon_videos_duelo": {
-      "titulo": "Si quieres escuchar sobre el duelo",
-      "aviso": "Dos conversaciones para cuando te apetezca.",
-      "videos": [
-        {
-          "titulo": "A fondo · Cómo acompañarnos en el duelo",
-          "youtubeId": "z5imHbXUaQA"
-        },
-        {
-          "titulo": "UNED · La pérdida de un ser querido",
-          "youtubeId": "Z2KpeWY_gps"
-        }
-      ]
+    "video": {
+      "titulo": "Te amo",
+      "url": "https://youtube.com/shorts/1GgwOE9ucwM?si=QjhvLrF2q9jslvJt"
     }
   },
   "pestana_apoyo_whatsapp": {
@@ -980,7 +970,6 @@ function showPsalm(){
  <p style="margin-top:24px">${F.jaculatoria_final}</p>`;
 }
 function faith(){calendarTick();V.innerHTML=`<div class="grid"><div class="card hug" id="psalm"></div><div><h2>Para rezar juntas</h2><p>Abre el pasaje que quieras leer.</p>${F.tarjetas_versiculos_catolicos.map(x=>`<details><summary>${x.titulo}<small>${x.cita}</small></summary><blockquote>${x.versiculo}</blockquote><p>${x.reflexion}</p></details>`).join('')}</div></div>`;showPsalm()}
-const link=v=>`<a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${v.youtubeId}">${icon(8)} ${v.titulo} ↗</a>`;
 function pause(){
 const stories=C.pestana_distraccion.historias;
 V.innerHTML=`<div class="stories"><h2>Dos historias para ti</h2>${stories.map((s,i)=>`<details><summary><svg aria-hidden="true" viewBox="0 0 76 76" width="68" height="68"><circle cx="38" cy="38" r="37" fill="var(--soft)"/>${i===0?'<path d="M14 27L36 17L62 27V51L39 62L14 50Z" fill="#cf9265"/><path d="M14 27L39 37L62 27L36 17Z" fill="#966249"/><circle cx="38" cy="26" r="10" fill="#f5d6a0"/><path d="M14 27L39 37V62L14 50Z" fill="#ecb982"/><circle cx="51" cy="43" r="5" fill="#a6352b"/>':'<path d="M26 20V28Q17 32 18 40V55Q18 62 26 62H50Q58 62 58 55V40Q59 32 50 28V20Z" fill="#bad5ca" stroke="#65958b" stroke-width="2"/><rect x="23" y="15" width="30" height="8" rx="3" fill="#c68c60"/><path d="M24 53Q32 28 45 39T50 57H28Z" fill="#727e85"/><path d="M24 43Q23 34 31 31" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>'}</svg><span><span class="kicker">Carta ${i+1}</span>${s.titulo}</span><span class="arrow">${icon(5)}</span></summary><article></article><button class="pill">Cerrar carta</button></details>`).join('')}</div>`;
@@ -992,8 +981,8 @@ d.querySelector('button').onclick=()=>{d.open=false;d.querySelector('summary').f
 function support(){V.innerHTML=`<div class="center"><h2>${P.titulo}</h2><p>${P.subtitulo}</p>${P.opciones.map(o=>`<a class="row" style="margin:12px 0" target="_blank" rel="noreferrer" href="https://wa.me/${C.whatsappNumero}?text=${encodeURIComponent(o.mensaje)}"><span>${o.emoji}</span><span><strong>${o.etiqueta}</strong><small>${o.mensaje}</small></span>${icon(5)}</a>`).join('')}</div>`}
 
 
-function calm(){const b=B.cartas_al_cielo,g=B.acordeon_videos_duelo;
-V.innerHTML=`<div class="grid"><div class="card center" style="width:100%;isolation:isolate;margin-top:0"><h2>Respiremos juntas</h2><p>Sigue el círculo si te resulta cómodo. Puedes parar cuando quieras.</p><div id="orb" aria-live="polite">A tu ritmo</div><button class="primary" id="start">Empezar</button></div><div><h2>${b.titulo}</h2><p id="letterHelp">${b.subtitulo}</p><button id="sky" aria-label="Encender una estrella"></button><textarea autocomplete="off" spellcheck="false" aria-label="Carta al cielo" aria-describedby="letterHelp" rows="3"></textarea><div class="line sendline"><small>${b.privacidad}</small><button id="send" style="flex:none" class="primary" disabled>${b.texto_boton}</button></div><p id="status" role="status"></p><details style="margin-top:28px"><summary>${g.titulo}</summary><p>${g.aviso} Se abren en YouTube.</p>${g.videos.map(link).join(' ')}</details></div></div>`;
+function calm(){const b=B.cartas_al_cielo,g=B.video;
+V.innerHTML=`<div class="grid"><div class="card center" style="width:100%;isolation:isolate;margin-top:0"><h2>Respiremos juntas</h2><p>Sigue el círculo si te resulta cómodo. Puedes parar cuando quieras.</p><div id="orb" aria-live="polite">A tu ritmo</div><button class="primary" id="start">Empezar</button></div><div><h2>${b.titulo}</h2><p id="letterHelp">${b.subtitulo}</p><button id="sky" aria-label="Encender una estrella"></button><textarea autocomplete="off" spellcheck="false" aria-label="Carta al cielo" aria-describedby="letterHelp" rows="3"></textarea><div class="line sendline"><small>${b.privacidad}</small><button id="send" style="flex:none" class="primary" disabled>${b.texto_boton}</button></div><p id="status" role="status"></p><a class="pill" style="margin-top:16px;width:100%;color:var(--ac)" href="${g.url}" target="_blank" rel="noopener noreferrer" aria-label="Te amo · Ver video en YouTube">${icon(8)} ${g.titulo} ↗</a></div></div>`;
 let orb=$('#orb'),start=$('#start'),sky=$('#sky'),t=$('textarea'),send=$('#send'),phase=0;
 function breathe(){orb.textContent=B.respiracion_guiada.textos_fase[phase];orb.style.setProperty('--size',[1.35,1.35,.85][phase]);phase=(phase+1)%3}
 start.onclick=()=>{if(timer){clearInterval(timer);timer=null;phase=0;orb.textContent='A tu ritmo';orb.style.setProperty('--size',1);start.textContent='Empezar'}else{breathe();timer=setInterval(breathe,4000);start.textContent='Parar'}};
