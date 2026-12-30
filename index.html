@@ -329,6 +329,10 @@ const CONFIG = {
         "tipo": "Lo extraño",
         "cartas": [
           {
+            "titulo": "Solo se",
+            "cuerpo": "Si algun dia lo necesitas, conmigo siempre puedes ser simplemente una hija que extraña a su papa y necesita que la abracen. No tienes que ser nada mas.\n\nDéjate cuidar un poquito también, porfis."
+          },
+          {
             "titulo": "Un lugar para sus historias",
             "cuerpo": "Si algun dia para ventilar, quieras hablar de el, yo me ofrezco como tributo todas las veces, Me gustaría conocer de él sus detalles. Le gustaba el cafe? qué le daba risa, qué costumbre se te pegó sin darte cuenta.\n\nCuando quieras, me cuentas uno. Y si hoy prefieres guardártelo para ti, te abrazo igual."
           },
@@ -337,8 +341,16 @@ const CONFIG = {
             "cuerpo": "Quizá hoy te pasó algo y por un segundo pensaste «esto se lo tengo que contar a papi».\n\nMe gustaría saber qué cosas te gustaba contarle"
           },
           {
+            "titulo": "Sin fecha de vencimiento",
+            "cuerpo": "Quiero que sepas que mi ofrecimiento de escucharte no tiene fecha de vencimiento.\n\nPueden pasar meses, años o toda una vida y si un martes cualquiera me escribes diciendo que lo extrañas, voy a seguir queriendo escucharte.\n\nAsí que ni se te ocurra pensar que ya me hablaste demasiado de él."
+          },
+          {
             "titulo": "En tus manos",
             "cuerpo": "A veces heredamos cosas diminutas. La manera de doblar una camisa, de saludar por teléfono o de probar la comida antes de servirla.\n\nMe encantaria que me dijeras, Michi, esto era algo que hacia papi y se me pego. Quiero conocerlo también en esos detalles."
+          },
+          {
+            "titulo": "Una oración por los dos",
+            "cuerpo": "Que sepas que le pedí a Dios dos cositas.\n\nQue cuide muchísimo a tu papi allá arriba y que encuentre mil maneras de hacerte sentir acompañada aquí abajo.\n\nY si en alguna de esas maneras me permite estar a mí, qué afortunada soy."
           },
           {
             "titulo": "Su nombre",
@@ -349,8 +361,16 @@ const CONFIG = {
             "cuerpo": "¿Hay alguna palabra que tu papá pronunciara de una manera muy suya? Si te viene a la cabeza, puedes escribirla tal como sonaba.\n\nA veces en una sola palabra cabe una conversación entera."
           },
           {
+            "titulo": "Para cuando vuelva a doler",
+            "cuerpo": "Que ayer hayas estado bien y hoy lo extrañes hasta que te duela el pecho no significa que hayas perdido todo lo que has avanzado.\n\nHay días y días, mi amor.\n\nY te acompaño en todos ellos."
+          },
+          {
             "titulo": "Un sitio conocido",
             "cuerpo": "Quizá pasaste por un lugar donde solían ir juntos y te dieron ganas de quedarte un poquito más. O quizá apuraste el paso.\n\nSi algún día quieres volver acompañada, me encantaría ir contigo y dejarte marcar el paso."
+          },
+          {
+            "titulo": "Ojalá pudieras verte con mis ojos",
+            "cuerpo": "Si pudieras verte un ratito desde mis ojos, entenderías por qué te admiro tanto.\n\nYo sé que hay días en los que levantarte y seguir con tu vida cuesta muchísimo más de lo que los demás imaginamos.\n\nY aun así aquí estás, bonita. Ojalá algún día seas tan comprensiva contigo como lo eres con todo el mundo."
           },
           {
             "titulo": "Una receta",
@@ -745,8 +765,7 @@ function calendarTick(){
  const slot=2*Math.floor(elapsed/week)+(elapsed%week>=first?1:0);
  if(slot!==period){
   period=slot;
-  const offset=(slot%2)*4;
-  draws=L.map(g=>cycle(g.cartas.slice(offset,offset+4)));
+  draws=L.map(({cartas})=>cycle(Array.from({length:4},(_,i)=>cartas[(slot*4+i)%cartas.length])));
   counts=L.map(()=>0);
  }
  const day=elapsed%F.salmos.length;
