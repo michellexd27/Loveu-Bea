@@ -384,7 +384,8 @@ const CONFIG = {
             "titulo": "La foto que elegirías",
             "cuerpo": "Si hoy quisieras mostrarme una sola foto de tu papá, ¿cuál sería? Me encantaría conocer la historia de lo que estaba pasando justo antes de tomarla.\n\nY si prefieres mirarla tú solita, te mando un abrazo para ese ratito."
           }
-        ]
+        ],
+        "todasDesdeInicio": true
       }
     ],
     "subtitulo": "Porque no creo que me canse de hacerte cartas, lo siento",
@@ -762,15 +763,44 @@ function firstDay(){
  }catch{return Date.parse(calendar.inicioAlternativo+'T00:00:00Z')/86400000}
 }
 const startDay=firstDay();
-let period=-1,draws,counts,psalmDay=-1;
+const deckSize=g=>g.todasDesdeInicio?g.cartas.length:4;
+const draws=[],counts=[];
+function fullDeck(g,k){
+ const n=g.cartas.length,key='refugio.ronda.'+g.id+'.'+n;
+ let order=[],pos=0;
+ try{
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data&&Array.isArray(data.order)&&data.order.length===n&&new Set(data.order).size===n&&data.order.every(i=>Number.isInteger(i)&&i>=0&&i<n)&&Number.isInteger(data.pos)&&data.pos>=0&&data.pos<=n){
+   order=data.order;pos=data.pos
+  }
+ }catch{}
+ counts[k]=pos;
+ return ()=>{
+  if(pos===order.length){
+   const last=order[pos-1];
+   const pick=cycle(g.cartas.map((_,i)=>i));
+   order=Array.from({length:n},()=>pick());
+   if(n>1&&order[0]===last)order.push(order.shift());
+   pos=0
+  }
+  const card=g.cartas[order[pos++]];
+  try{localStorage.setItem(key,JSON.stringify({order,pos}))}catch{}
+  return card
+ }
+}
+let period=-1,psalmDay=-1;
 function calendarTick(){
  const elapsed=Math.max(0,today()-startDay);
  const [first,second]=calendar.duracion,week=first+second;
  const slot=2*Math.floor(elapsed/week)+(elapsed%week>=first?1:0);
  if(slot!==period){
   period=slot;
-  draws=L.map(({cartas})=>cycle(Array.from({length:4},(_,i)=>cartas[(slot*4+i)%cartas.length])));
-  counts=L.map(()=>0);
+  L.forEach((g,k)=>{
+   if(g.todasDesdeInicio){if(!draws[k])draws[k]=fullDeck(g,k);return}
+   const size=deckSize(g);
+   draws[k]=cycle(Array.from({length:size},(_,i)=>g.cartas[(slot*size+i)%g.cartas.length]));
+   counts[k]=0;
+  });
  }
  const day=elapsed%F.salmos.length;
  if(day!==psalmDay){
@@ -781,8 +811,8 @@ function calendarTick(){
 function read(){
  calendarTick();
  const g=L[type],l=draws[type]();
- counts[type]=counts[type]%4+1;
- $('#title').textContent=l.titulo;$('#count').textContent=g.tipo+' · '+counts[type]+' de 4';
+ counts[type]=counts[type]%deckSize(g)+1;
+ $('#title').textContent=l.titulo;$('#count').textContent=g.tipo+' · '+counts[type]+' de '+deckSize(g);
  $('article').textContent=l.cuerpo;
  if(!D.open)D.showModal();D.scrollTop=0;
  if(!reduce)$('article').animate([{opacity:0,transform:'translateY(9px)'},{opacity:1}],300)
