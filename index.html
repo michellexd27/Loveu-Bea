@@ -364,53 +364,44 @@ const CONFIG = {
       {
         "titulo": "En manos de Dios",
         "cita": "Sabiduría 3, 1-3",
-        "versiculo": "Las almas de los justos están en las manos de Dios, y no los afectará ningún tormento. A los ojos de los insensatos parecían muertos... pero ellos están en paz.",
-        "reflexion": "Señor, te confío a mi papá. Recíbelo con la ternura con la que yo quisiera abrazarlo hoy."
+        "versiculo": "Las almas de los justos están en las manos de Dios, y no los afectará ningún tormento. A los ojos de los insensatos parecían muertos... pero ellos están en paz."
       },
       {
         "titulo": "Cuando duele el corazón",
         "cita": "Salmo 34, 19",
-        "versiculo": "El Señor está cerca de los que tienen quebrantado el corazón, y salva a los de espíritu abatido.",
-        "reflexion": "Si hoy solo te sale decir «Dios mío», podemos quedarnos en esas dos palabras."
+        "versiculo": "El Señor está cerca de los que tienen quebrantado el corazón, y salva a los de espíritu abatido."
       },
       {
         "titulo": "Una casa para él",
         "cita": "Juan 14, 1-3",
-        "versiculo": "No se turbe su corazón. Crean en Dios y crean también en mí. En la casa de mi Padre hay muchas habitaciones... voy a prepararles un lugar.",
-        "reflexion": "Me da consuelo imaginar una puerta abierta y a tu papá llegando a casa."
+        "versiculo": "No se turbe su corazón. Crean en Dios y crean también en mí. En la casa de mi Padre hay muchas habitaciones... voy a prepararles un lugar."
       },
       {
         "titulo": "Cuando estás cansada",
         "cita": "Mateo 11, 28",
-        "versiculo": "Vengan a mí todos los que están fatigados y agobiados, y yo los aliviaré.",
-        "reflexion": "Jesús, hoy me pesa hasta lo pequeño. ¿Puedo descansar contigo un rato?"
+        "versiculo": "Vengan a mí todos los que están fatigados y agobiados, y yo los aliviaré."
       },
       {
         "titulo": "Para las noches largas",
         "cita": "Salmo 23, 4",
-        "versiculo": "Aunque camine por valles oscuros, nada temeré, porque tú estás conmigo; tu vara y tu cayado me sosiegan.",
-        "reflexion": "Señor, quédate conmigo mientras amanece."
+        "versiculo": "Aunque camine por valles oscuros, nada temeré, porque tú estás conmigo; tu vara y tu cayado me sosiegan."
       },
       {
         "titulo": "Una lágrima a la vez",
         "cita": "Apocalipsis 21, 4",
-        "versiculo": "Él enjugará toda lágrima de sus ojos, y ya no habrá muerte, ni luto, ni llanto, ni dolor, porque todo lo anterior ha pasado.",
-        "reflexion": "Qué gesto tan cercano, el de secarle las lágrimas a alguien. Hoy le pido a Dios esa ternura para ti."
+        "versiculo": "Él enjugará toda lágrima de sus ojos, y ya no habrá muerte, ni luto, ni llanto, ni dolor, porque todo lo anterior ha pasado."
       },
       {
         "titulo": "Un amor que permanece",
         "cita": "Romanos 8, 38-39",
-        "versiculo": "Estoy seguro de que ni la muerte, ni la vida... ni ninguna otra criatura podrá separarnos del amor de Dios manifestado en Cristo Jesús.",
-        "reflexion": "Cuando lo extrañes, podemos darle gracias a Dios por algo de tu papá que sigues llevando contigo."
+        "versiculo": "Estoy seguro de que ni la muerte, ni la vida... ni ninguna otra criatura podrá separarnos del amor de Dios manifestado en Cristo Jesús."
       },
       {
         "titulo": "La vida de tu papá",
         "cita": "Salmo 116, 15",
-        "versiculo": "Es muy valiosa a los ojos del Señor la vida de sus fieles.",
-        "reflexion": "Señor, gracias por cada gesto de amor de mi papá, incluso por los que nunca llegué a conocer."
+        "versiculo": "Es muy valiosa a los ojos del Señor la vida de sus fieles."
       }
     ],
-    "jaculatoria_final": "Dale, Señor, el descanso eterno, y brille para él la luz perpetua. Descanse en paz. Amén.",
     "dedicatoria": "Esta sección la hice con todo mi amor, porque sé lo devota que eres y que nunca está de más saber que Dios siempre estará contigo, ayudándote en cada paso.",
     "salmos": [
       {
@@ -964,12 +955,12 @@ function showPsalm(){
  if(!card)return;
  card.innerHTML=`<div class="kicker">${icon(1)} Salmo del día · ${psalmDay+1} de ${F.salmos.length}</div>
  <h2 style="margin-top:18px">Salmo ${w.numero}</h2>
- <p>Una oración inspirada en el salmo</p>
+ 
  <blockquote style="min-height:0;margin:18px 0 24px">${w.oracion}</blockquote>
  <a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.bible.com/es/bible/52/PSA.${w.numero}.DHH94I">Leer el salmo completo ↗</a>
- <p style="margin-top:24px">${F.jaculatoria_final}</p>`;
+ `;
 }
-function faith(){calendarTick();V.innerHTML=`<div class="grid"><div class="card hug" id="psalm"></div><div><h2>Para rezar juntas</h2><p>Abre el pasaje que quieras leer.</p>${F.tarjetas_versiculos_catolicos.map(x=>`<details><summary>${x.titulo}<small>${x.cita}</small></summary><blockquote>${x.versiculo}</blockquote><p>${x.reflexion}</p></details>`).join('')}</div></div>`;showPsalm()}
+function faith(){calendarTick();V.innerHTML=`<div class="grid"><div class="card hug" id="psalm"></div><div><h2>Para rezar juntas</h2><p>Abre el pasaje que quieras leer.</p>${F.tarjetas_versiculos_catolicos.map(x=>`<details><summary>${x.titulo}<small>${x.cita}</small></summary><blockquote>${x.versiculo}</blockquote></details>`).join('')}</div></div>`;showPsalm()}
 function pause(){
 const stories=C.pestana_distraccion.historias;
 V.innerHTML=`<div class="stories"><h2>Dos historias para ti</h2>${stories.map((s,i)=>`<details><summary><svg aria-hidden="true" viewBox="0 0 76 76" width="68" height="68"><circle cx="38" cy="38" r="37" fill="var(--soft)"/>${i===0?'<path d="M14 27L36 17L62 27V51L39 62L14 50Z" fill="#cf9265"/><path d="M14 27L39 37L62 27L36 17Z" fill="#966249"/><circle cx="38" cy="26" r="10" fill="#f5d6a0"/><path d="M14 27L39 37V62L14 50Z" fill="#ecb982"/><circle cx="51" cy="43" r="5" fill="#a6352b"/>':'<path d="M26 20V28Q17 32 18 40V55Q18 62 26 62H50Q58 62 58 55V40Q59 32 50 28V20Z" fill="#bad5ca" stroke="#65958b" stroke-width="2"/><rect x="23" y="15" width="30" height="8" rx="3" fill="#c68c60"/><path d="M24 53Q32 28 45 39T50 57H28Z" fill="#727e85"/><path d="M24 43Q23 34 31 31" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>'}</svg><span><span class="kicker">Carta ${i+1}</span>${s.titulo}</span><span class="arrow">${icon(5)}</span></summary><article></article><button class="pill">Cerrar carta</button></details>`).join('')}</div>`;
