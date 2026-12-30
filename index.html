@@ -104,6 +104,13 @@ body:has(#secret[open]){overflow:hidden}
 @keyframes wax{0%{transform:translateZ(13px)}14%{transform:translate3d(7px,6px,82px) rotateY(-29deg) rotateZ(16deg)}36%{transform:translate3d(33px,80px,86px) rotateY(140deg) rotateZ(28deg)}66%{transform:translate3d(-17px,55px,67px) rotateY(290deg) rotateZ(-10deg)}90%{transform:translate3d(0,-4px,21px) rotateY(365deg)}100%{transform:translateZ(13px) rotateY(360deg)}}
 @media(max-height:620px){#secret .floatbox{--env:134px;width:min(84vw,410px)}#secret .note p{font-size:18px;line-height:1.3}#secret .scene{padding:56px 0 25px}}
 @media(prefers-reduced-motion:reduce){#secret .lid{display:none}#secret .tilt{transform:none}#secret .skyglow i{opacity:.6}}
+#start{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;min-width:158px;min-height:52px}
+#start[aria-pressed=true]{box-shadow:0 0 0 6px var(--soft)}
+#orb{align-content:center;justify-items:center;gap:3px}
+#orb:not(.running):before{transition:none}
+#seconds{font:36px/1 Georgia;font-variant-numeric:tabular-nums}
+#seconds:empty{display:none}
+#phase{font-size:15px}
 </style>
 <header><div class="wrap"><h1>Para <em id="name"></em></h1><p id="intro"></p><button class="round" id="music" aria-label="Reproducir música"></button><button class="round" id="mode"></button></div><svg id="scape" viewBox="0 0 760 264" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg></header>
 <main><div id="choose"><strong>¿Qué te apetece hoy?</strong></div><section id="view"></section></main><nav aria-label="Secciones"><div></div></nav>
@@ -575,7 +582,10 @@ const CONFIG = {
         "Inhala suave...",
         "Sostén...",
         "Exhala lento..."
-      ]
+      ],
+      "instrucciones": "Mantén presionado «Empezar» para respirar conmigo. Suelta para parar.",
+      "modo": "mantener_presionado",
+      "cuenta_regresiva": true
     },
     "cartas_al_cielo": {
       "titulo": "Cartas al cielo",
@@ -967,11 +977,52 @@ d.querySelector('button').onclick=()=>{d.open=false;d.querySelector('summary').f
 function support(){V.innerHTML=`<div class="center"><h2>${P.titulo}</h2><p>${P.subtitulo}</p>${P.opciones.map(o=>`<a class="row" style="margin:12px 0" target="_blank" rel="noreferrer" href="https://wa.me/${C.whatsappNumero}?text=${encodeURIComponent(o.mensaje)}"><span>${o.emoji}</span><span><strong>${o.etiqueta}</strong><small>${o.mensaje}</small></span>${icon(5)}</a>`).join('')}</div>`}
 
 
+let endBreath=null;
 function calm(){const b=B.cartas_al_cielo,g=B.video;
-V.innerHTML=`<div class="grid"><div class="card center" style="width:100%;isolation:isolate;margin-top:0"><h2>Respiremos juntas</h2><p>Sigue el círculo si te resulta cómodo. Puedes parar cuando quieras.</p><div id="orb" aria-live="polite">A tu ritmo</div><button class="primary" id="start">Empezar</button></div><div><h2>${b.titulo}</h2><p id="letterHelp">${b.subtitulo}</p><button id="sky" aria-label="Encender una estrella"></button><textarea autocomplete="off" spellcheck="false" aria-label="Carta al cielo" aria-describedby="letterHelp" rows="3"></textarea><div class="line sendline"><small>${b.privacidad}</small><button id="send" style="flex:none" class="primary" disabled>${b.texto_boton}</button></div><p id="status" role="status"></p><a class="pill" style="margin-top:16px;width:100%;color:var(--ac)" href="${g.url}" target="_blank" rel="noopener noreferrer" aria-label="Te amo · Ver video en YouTube">${icon(8)} ${g.titulo} ↗</a></div></div>`;
-let orb=$('#orb'),start=$('#start'),sky=$('#sky'),t=$('textarea'),send=$('#send'),phase=0;
-function breathe(){orb.textContent=B.respiracion_guiada.textos_fase[phase];orb.style.setProperty('--size',[1.35,1.35,.85][phase]);phase=(phase+1)%3}
-start.onclick=()=>{if(timer){clearInterval(timer);timer=null;phase=0;orb.textContent='A tu ritmo';orb.style.setProperty('--size',1);start.textContent='Empezar'}else{breathe();timer=setInterval(breathe,4000);start.textContent='Parar'}};
+V.innerHTML=`<div class="grid"><div class="card center" style="width:100%;isolation:isolate;margin-top:0"><h2>Respiremos juntas</h2><p>${B.respiracion_guiada.instrucciones}</p><div id="orb"><span id="phase" aria-live="polite">A tu ritmo</span><span id="seconds" role="timer"></span></div><button class="primary" id="start" aria-pressed="false">Empezar</button></div><div><h2>${b.titulo}</h2><p id="letterHelp">${b.subtitulo}</p><button id="sky" aria-label="Encender una estrella"></button><textarea autocomplete="off" spellcheck="false" aria-label="Carta al cielo" aria-describedby="letterHelp" rows="3"></textarea><div class="line sendline"><small>${b.privacidad}</small><button id="send" style="flex:none" class="primary" disabled>${b.texto_boton}</button></div><p id="status" role="status"></p><a class="pill" style="margin-top:16px;width:100%;color:var(--ac)" href="${g.url}" target="_blank" rel="noopener noreferrer" aria-label="Te amo · Ver video en YouTube">${icon(8)} ${g.titulo} ↗</a></div></div>`;
+let orb=$('#orb'),start=$('#start'),sky=$('#sky'),t=$('textarea'),send=$('#send');
+const label=$('#phase'),counter=$('#seconds'),guide=B.respiracion_guiada;
+const lengths=['inhala','sosten','exhala'].map(k=>guide.ciclo_segundos[k]);
+let holder=null,began=0,last=-1;
+function count(){
+ const elapsed=Math.floor((performance.now()-began)/1000);
+ if(last===elapsed)return;
+ last=elapsed;
+ let second=elapsed%(lengths[0]+lengths[1]+lengths[2]),phase=0;
+ while(second>=lengths[phase]){second-=lengths[phase];phase++}
+ counter.textContent=lengths[phase]-second;
+ if(label.textContent!==guide.textos_fase[phase]){
+  label.textContent=guide.textos_fase[phase];
+  orb.style.setProperty('--size',[1.35,1.35,.85][phase]);
+ }
+}
+function stopHold(){
+ if(holder===null)return;
+ holder=null;clearInterval(timer);timer=null;
+ orb.classList.remove('running');orb.style.removeProperty('--size');
+ label.textContent='A tu ritmo';counter.textContent='';
+ start.textContent='Empezar';start.setAttribute('aria-pressed','false');
+ window.removeEventListener('blur',stopHold);
+ window.removeEventListener('pagehide',stopHold);
+ document.removeEventListener('visibilitychange',stopHold)
+}
+function beginHold(which){
+ if(holder!==null)return;
+ holder=which;last=-1;began=performance.now();
+ start.textContent='Suelta para parar';start.setAttribute('aria-pressed','true');
+ orb.classList.add('running');count();timer=setInterval(count,50);
+ window.addEventListener('blur',stopHold);window.addEventListener('pagehide',stopHold);
+ document.addEventListener('visibilitychange',stopHold)
+}
+start.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||holder!==null)return;
+ start.setPointerCapture(e.pointerId);beginHold(e.pointerId)
+};
+start.onpointerup=start.onpointercancel=start.onlostpointercapture=e=>{if(holder===e.pointerId)stopHold()};
+endBreath=stopHold;start.oncontextmenu=e=>e.preventDefault();
+start.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)beginHold(e.key)}};
+start.onkeyup=e=>{if(holder===e.key)stopHold()};
+start.onblur=()=>{if(typeof holder==='string')stopHold()};
 function star(x,y,big){let el=document.createElement('span');el.textContent=big?'✦':'•';el.ariaHidden='true';el.style.cssText=`left:${x}%;top:${y}%;translate:-50% -50%;font-size:${big?24:5+Math.random()*10}px;animation-delay:-${Math.random()*5}s;color:${big?'#ffdf94':'white'}`;sky.append(el)}
 for(let i=0;i<86;i++)star(Math.random()*100,Math.random()*100);
 sky.onclick=e=>{let r=sky.getBoundingClientRect();star(e.detail?(e.clientX-r.left)*100/r.width:50,e.detail?(e.clientY-r.top)*100/r.height:50,true)};
@@ -1005,6 +1056,7 @@ send.onclick=()=>{
 }
 }
 function go(i){if(i!==active){
+if(endBreath){endBreath();endBreath=null}
 clearInterval(timer);timer=null;clearTimeout(opening);clearTimeout(flying);if($('textarea'))$('textarea').value='';
 active=i;document.body.dataset.tab=i;document.body.style.setProperty('--night',['#f1ac99','#ebcc85','#a3d3c0','#c1c3fc','#f1afc1'][i]);
 document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
