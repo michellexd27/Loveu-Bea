@@ -111,7 +111,7 @@ body:has(#secret[open]){overflow:hidden}
 #seconds{font:36px/1 Georgia;font-variant-numeric:tabular-nums}
 #seconds:empty{display:none}
 #phase{font-size:15px}
-</style>
+.farid{margin:32px auto 0;padding:28px 4px 0;border-top:1px solid var(--line);text-align:center}.farid h2{font-size:clamp(22px,4vw,26px);text-wrap:balance}.farid p{max-width:530px;margin:12px auto 18px;line-height:1.6;text-wrap:pretty}.farid a{min-width:170px;color:var(--ac)}@media(max-width:540px){.farid a{width:100%}}</style>
 <header><div class="wrap"><h1>Para <em id="name"></em></h1><p id="intro"></p><button class="round" id="music" aria-label="Reproducir música"></button><button class="round" id="mode"></button></div><svg id="scape" viewBox="0 0 760 264" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg></header>
 <main><div id="choose"><strong>¿Qué te apetece hoy?</strong></div><section id="view"></section></main><nav aria-label="Secciones"><div></div></nav>
 <dialog aria-labelledby="title"><div class="line"><div id="count" class="kicker"></div><button class="round" id="close" aria-label="Cerrar carta">×</button></div><h2 id="title"></h2><article></article><div class="line"><button class="pill" id="prev">Cambiar tipo</button><button class="pill" id="next">Sacar otra →</button></div></dialog>
@@ -596,7 +596,9 @@ const CONFIG = {
     },
     "video": {
       "titulo": "Te amo",
-      "url": "https://youtube.com/shorts/1GgwOE9ucwM?si=QjhvLrF2q9jslvJt"
+      "url": "https://youtube.com/shorts/1GgwOE9ucwM?si=QjhvLrF2q9jslvJt",
+      "encabezado": "Este es un video de Farid hablando del duelo",
+      "mensaje": "No pasa nada si no te sientes lista para verlo aún, estará ahí el tiempo que quieras y si no lo quieres ver nunca también está bien."
     }
   },
   "pestana_apoyo_whatsapp": {
@@ -979,7 +981,7 @@ function support(){V.innerHTML=`<div class="center"><h2>${P.titulo}</h2><p>${P.s
 
 let endBreath=null;
 function calm(){const b=B.cartas_al_cielo,g=B.video;
-V.innerHTML=`<div class="grid"><div class="card center" style="width:100%;isolation:isolate;margin-top:0"><h2>Respiremos juntas</h2><p>${B.respiracion_guiada.instrucciones}</p><div id="orb"><span id="phase" aria-live="polite">A tu ritmo</span><span id="seconds" role="timer"></span></div><button class="primary" id="start" aria-pressed="false">Empezar</button></div><div><h2>${b.titulo}</h2><p id="letterHelp">${b.subtitulo}</p><button id="sky" aria-label="Encender una estrella"></button><textarea autocomplete="off" spellcheck="false" aria-label="Carta al cielo" aria-describedby="letterHelp" rows="3"></textarea><div class="line sendline"><small>${b.privacidad}</small><button id="send" style="flex:none" class="primary" disabled>${b.texto_boton}</button></div><p id="status" role="status"></p><a class="pill" style="margin-top:16px;width:100%;color:var(--ac)" href="${g.url}" target="_blank" rel="noopener noreferrer" aria-label="Te amo · Ver video en YouTube">${icon(8)} ${g.titulo} ↗</a></div></div>`;
+V.innerHTML=`<div class="grid"><div class="card center" style="width:100%;isolation:isolate;margin-top:0"><h2>Respiremos juntas</h2><p>${B.respiracion_guiada.instrucciones}</p><div id="orb"><span id="phase" aria-live="polite">A tu ritmo</span><span id="seconds" role="timer"></span></div><button class="primary" id="start" aria-pressed="false">Empezar</button></div><div><h2>${b.titulo}</h2><p id="letterHelp">${b.subtitulo}</p><button id="sky" aria-label="Encender una estrella"></button><textarea autocomplete="off" spellcheck="false" aria-label="Carta al cielo" aria-describedby="letterHelp" rows="3"></textarea><div class="line sendline"><small>${b.privacidad}</small><button id="send" style="flex:none" class="primary" disabled>${b.texto_boton}</button></div><p id="status" role="status"></p></div></div><section class="farid" aria-labelledby="faridTitle"><h2 id="faridTitle">${g.encabezado}</h2><p>${g.mensaje}</p><a class="pill" href="${g.url}" target="_blank" rel="noopener noreferrer" aria-label="Te amo · Ver video de Farid en YouTube">${icon(8)} ${g.titulo} ↗</a></section>`;
 let orb=$('#orb'),start=$('#start'),sky=$('#sky'),t=$('textarea'),send=$('#send');
 const label=$('#phase'),counter=$('#seconds'),guide=B.respiracion_guiada;
 const lengths=['inhala','sosten','exhala'].map(k=>guide.ciclo_segundos[k]);
